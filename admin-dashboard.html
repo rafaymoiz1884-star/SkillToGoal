@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin Dashboard — SkillToGoal</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="stg-dash-shell">
+
+<nav class="navbar navbar-expand-lg stg-navbar sticky-top">
+  <div class="container-fluid px-lg-4">
+    <a class="stg-logo" href="index.html">
+      <span class="stg-logo-mark">S</span>
+      <span>Skill<span class="stg-logo-accent">To</span>Goal</span>
+    </a>
+    <span class="badge bg-dark ms-2">Admin</span>
+  </div>
+</nav>
+
+<div class="container-fluid">
+  <div class="row g-0">
+
+    <aside class="col-lg-2 stg-sidebar">
+      <div class="small text-muted-sm fw-semibold px-2 mb-2">ADMIN</div>
+      <nav class="nav flex-column">
+        <a class="nav-link active" href="#" data-tab="overview"><i class="bi bi-speedometer2"></i> Overview</a>
+        <a class="nav-link" href="#" data-tab="users"><i class="bi bi-people"></i> Users</a>
+        <a class="nav-link" href="#" data-tab="employers"><i class="bi bi-building"></i> Employers</a>
+        <a class="nav-link" href="#" data-tab="jobs"><i class="bi bi-briefcase"></i> Job Moderation</a>
+        <a class="nav-link" href="#" data-tab="reported"><i class="bi bi-flag"></i> Reported Jobs</a>
+        <a class="nav-link" href="#" data-tab="categories"><i class="bi bi-tags"></i> Categories &amp; Skills</a>
+      </nav>
+    </aside>
+
+    <main class="col-lg-10 p-4">
+
+      <section data-pane="overview">
+        <h1 class="h4 mb-4">Platform Overview</h1>
+        <div class="row g-3 mb-4">
+          <div class="col-md-3"><div class="stg-kpi"><div class="kpi-num">12,430</div><div class="kpi-lbl">Total users (demo)</div></div></div>
+          <div class="col-md-3"><div class="stg-kpi"><div class="kpi-num">420</div><div class="kpi-lbl">Employers (demo)</div></div></div>
+          <div class="col-md-3"><div class="stg-kpi"><div class="kpi-num">1,250</div><div class="kpi-lbl">Job listings (demo)</div></div></div>
+          <div class="col-md-3"><div class="stg-kpi"><div class="kpi-num">7</div><div class="kpi-lbl">Reported jobs</div></div></div>
+        </div>
+      </section>
+
+      <section data-pane="users" class="d-none">
+        <h1 class="h4 mb-3">User Management</h1>
+        <div class="stg-card p-3 mb-3">
+          <input type="text" class="form-control" placeholder="Search users…" id="userSearch" />
+        </div>
+        <div class="stg-card p-0 overflow-hidden">
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light"><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead>
+              <tbody id="usersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section data-pane="employers" class="d-none">
+        <h1 class="h4 mb-3">Employer Management</h1>
+        <div class="row g-3" id="employersGrid"></div>
+      </section>
+
+      <section data-pane="jobs" class="d-none">
+        <h1 class="h4 mb-3">Job Moderation</h1>
+        <div class="stg-card p-0 overflow-hidden">
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light"><tr><th>Title</th><th>Company</th><th>Posted</th><th>Status</th><th></th></tr></thead>
+              <tbody id="moderationBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section data-pane="reported" class="d-none">
+        <h1 class="h4 mb-3">Reported Jobs</h1>
+        <div class="stg-card p-0 overflow-hidden">
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead class="table-light"><tr><th>Job</th><th>Reason</th><th>Reported</th><th></th></tr></thead>
+              <tbody id="reportedBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section data-pane="categories" class="d-none">
+        <h1 class="h4 mb-3">Categories &amp; Skills</h1>
+        <div class="row g-3" id="categoriesAdmin"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="stg-toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/main.js"></script>
+<script>
+(function () {
+  document.querySelectorAll('[data-tab]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.querySelectorAll('[data-tab]').forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+      const tab = link.dataset.tab;
+      document.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('d-none', p.dataset.pane !== tab));
+    });
+  });
+
+  // Users
+  const users = [
+    { name: 'Ayesha Perera', email: 'ayesha@example.com', role: 'Job Seeker', status: 'Active' },
+    { name: 'Kasun Silva',   email: 'kasun@example.com',  role: 'Job Seeker', status: 'Active' },
+    { name: 'NovaTech Solutions', email: 'hr@novatech.example', role: 'Employer', status: 'Active' },
+    { name: 'PixelCraft Agency', email: 'hello@pixelcraft.example', role: 'Employer', status: 'Pending' },
+    { name: 'Nimal Fernando', email: 'nimal@example.com', role: 'Job Seeker', status: 'Suspended' }
+  ];
+  const statusCls = { Active: 'selected', Pending: 'shortlist', Suspended: 'rejected' };
+
+  function renderUsers(filter = '') {
+    const f = filter.toLowerCase();
+    const rows = users.filter(u => !f || u.name.toLowerCase().includes(f) || u.email.toLowerCase().includes(f));
+    document.getElementById('usersBody').innerHTML = rows.map(u => `
+      <tr>
+        <td class="fw-semibold">${u.name}</td>
+        <td class="text-muted-sm">${u.email}</td>
+        <td>${u.role}</td>
+        <td><span class="stg-status ${statusCls[u.status]}">${u.status}</span></td>
+        <td><button class="btn btn-sm btn-stg-ghost" data-user="${u.name}">Manage</button></td>
+      </tr>
+    `).join('') || `<tr><td colspan="5" class="text-center text-muted-sm py-4">No users match.</td></tr>`;
+  }
+  renderUsers();
+  document.getElementById('userSearch').addEventListener('input', (e) => renderUsers(e.target.value));
+
+  // Employers
+  document.getElementById('employersGrid').innerHTML = STG.COMPANIES.map(c => `
+    <div class="col-md-4">
+      <div class="stg-card p-3 h-100">
+        <div class="d-flex gap-3 align-items-center mb-2">
+          <div class="company-logo">${c.name.charAt(0)}</div>
+          <div>
+            <h6 class="mb-0">${c.name}</h6>
+            <small class="text-muted-sm">${c.industry}</small>
+          </div>
+        </div>
+        <div class="text-muted-sm mb-3">${c.openings} open positions</div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-sm btn-stg-outline flex-fill">View</button>
+          <button class="btn btn-sm btn-outline-danger flex-fill" data-suspend="${c.name}">Suspend</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Moderation
+  document.getElementById('moderationBody').innerHTML = STG.JOBS.slice(0, 5).map(j => `
+    <tr>
+      <td class="fw-semibold">${j.title}</td>
+      <td class="text-muted-sm">${j.company}</td>
+      <td class="text-muted-sm">${STG.formatDate(j.posted)}</td>
+      <td><span class="stg-status applied">Pending review</span></td>
+      <td>
+        <button class="btn btn-sm btn-success" data-approve="${j.id}">Approve</button>
+        <button class="btn btn-sm btn-outline-danger" data-rejectjob="${j.id}">Reject</button>
+      </td>
+    </tr>
+  `).join('');
+
+  // Reported
+  const reports = [
+    { job: 'Data Entry Operator', reason: 'Suspicious salary claim', date: '2025-01-21' },
+    { job: 'Customer Support Specialist', reason: 'Duplicate listing', date: '2025-01-20' },
+    { job: 'Graphic Designer', reason: 'Misleading requirements', date: '2025-01-19' }
+  ];
+  document.getElementById('reportedBody').innerHTML = reports.map(r => `
+    <tr>
+      <td class="fw-semibold">${r.job}</td>
+      <td class="text-muted-sm">${r.reason}</td>
+      <td class="text-muted-sm">${STG.formatDate(r.date)}</td>
+      <td><button class="btn btn-sm btn-stg-ghost" data-resolve>Resolve</button></td>
+    </tr>
+  `).join('');
+
+  // Categories admin
+  document.getElementById('categoriesAdmin').innerHTML = STG.CATEGORIES.map(c => `
+    <div class="col-md-3">
+      <div class="stg-card p-3 d-flex align-items-center gap-3">
+        <span class="icon"><i class="bi ${c.icon}"></i></span>
+        <div>
+          <div class="fw-semibold">${c.name}</div>
+          <small class="text-muted-sm">${c.count} jobs</small>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Action handlers
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-user]')) STG.toast('User action is a demo.', 'info');
+    if (e.target.closest('[data-suspend]')) STG.toast('Employer suspended (demo).', 'info');
+    if (e.target.closest('[data-approve]')) STG.toast('Job approved (demo).', 'success');
+    if (e.target.closest('[data-rejectjob]')) STG.toast('Job rejected (demo).', 'info');
+    if (e.target.closest('[data-resolve]')) STG.toast('Report resolved (demo).', 'success');
+  });
+})();
+</script>
+</body>
+</html>
